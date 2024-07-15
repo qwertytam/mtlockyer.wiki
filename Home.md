@@ -52,7 +52,7 @@ We will create a role, then use the role's access keys to allow code to be deplo
 
 #### 1.2 Set up AWS CLI with accss key created above
 1. Check aws cli is installed e.g., `> aws --version`
-2. Can then use `aws configure` to add access key information. If first time running, then it will prompt for the access key ID and secret key. Also add default region and output format e.g., `us-east-2` and `json`.
+2. Can then use `> aws configure` to add access key information. If first time running, then it will prompt for the access key ID and secret key. Also add default region and output format e.g., `us-east-2` and `json`.
 3. Alternative is to edit the `config` and `credentials` files in `~/.aws`. For user `default` the `config` file would look like
 ```
 [default]
