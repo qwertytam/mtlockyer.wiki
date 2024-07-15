@@ -19,7 +19,7 @@ This is very simple with a Lambda function and an API Gateway to access the Lamb
 The infrastructure is created using AWS CDK. All infrastructure code is in `/infra/`. All the infrastructure is in `/infra/lib/infra-stack.ts` which is constructed from the default `infra/bin/infra.ts` file.
 
 The following code creates the Lambda function.
-```
+```ts
     const lambdaFunction = new DockerImageFunction(this, `${props.pascalCaseFullName}SeleniumLambda`, {
       code: DockerImageCode.fromImageAsset("../src"),
       timeout: Duration.seconds(40),
