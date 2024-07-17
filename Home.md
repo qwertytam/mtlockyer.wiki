@@ -37,7 +37,12 @@ The `DockerImageFunction` construct is used. Note that the code is referenced fr
 We will create a role, then use the role's access keys to allow code to be deployed to AWS.
 1. IAM > User groups > Create group
 2. Enter group name e.g., `dev-admin-lambda-group`
-3. Attach required policies: `AWSCloudFormationFullAccess`
+3. Attach required policies:
+* `AmazonEC2ContainerRegistryFullAccess`
+* `AmazonS3FullAccess`
+* `AmazonSSMFullAccess`
+* `AWSCloudFormationFullAccess`
+* `IAMFullAccess`
 4. Create group
 5. IAM > Users > Create user
 6. Enter user name e.g. `dev-admin-lambda-user-01`
@@ -79,32 +84,98 @@ We will use GitHub Actions for a straightforward deployment process. A AWS role 
 | Resources | -- Access Token -- > | GitHub OIDC Provider |
 | Role |    |    |
 
+#### 2.1 Create a role in AWS
+Using the AWS Management Console we will create a IAM role.
+1. IAM > Roles > Create role
+2. Select `Web identity`
+3. For `Identity provider`, select `token.actions.githubusercontent.com`
+4. For `Audience` select `sts.amazonaws.com`
+5. For `GitHub organization` enter your GitHub organization or username
+6. Enter `GitHub repository` and `GitHub branch` information for additional security
+7. Attach required policies: `AWSCloudFormationFullAccess`
+8. Give the role a name e.g., `dev-github-odic-deploy-role-01`
 
+#### 2.2. GitHub Action Workflow
+We will use the [AWS developed GitHub action for OIDC](https://github.com/aws-actions/configure-aws-credentials).
+1. Add the role ARN to a GitHub secret (GitHub > Repo > Settings > Secrets and variables > Actions > Repository secrets) (could be a variable as well) `AWS_ASSUME_ROLE_ARN` from the role we just created e.g., `dev-github-odic-deploy-role-01`
+2. Also add the desired region to a GitHub secret (also could be a variable) to `AWS_REGION`
+3. This should now run the workflow, see `.github/workflows/deploy.yml`. Note the call to get environment variables should align with how we've stored them e.g., `secrets` uses the call `${{ secrets.NAME }}` and variables uses`${{ vars.NAME }}`
+4. *Optional: Enable GitHub Actions debugging* Add the following secrets or variables `ACTIONS_RUNNER_DEBUG` to `true` and `ACTIONS_STEP_DEBUG` to `true`
 
+### 3. Deploy AWS Infrastructure
+#### 3.1. Run AWS CDK bootstrap
+```
+> cdk bootstrap aws://<AWS Account Number>/<AWS Region> --profile <local profile>
+```
+for example
+```
+> cdk bootstrap aws://123456789012/us-east-2 --profile dev1
+```
+#### 3.2. Push change to `main` repo branch to trigger GitHub workflow action
+Alternatively can manually trigger workflow
 
+### 4. Lambda Application and SNS Setup
+*Note: Some of this should be able to be set up via AWS CDK*
+#### 4.1 Set Up AWS Simple Notification Service to send emails
 
-### 1. Prepare the Python script with Selenium, Chromium, and Chrome Driver dependencies
-See `/src/main.py`
+#### 4.2 Set Up AWS Event Bridge Scheduler to invoke Lambda function
 
-### 2. 
+#### 4.3 Ensure Lambda Execution role has required permissions
+1. Go to Lambda > Functions > <function name> > Configuration > Permissions and click on the Role name
+2. This will open up the role in IAM. No need to attach the required policies
+* `AmazonEventBridgeScheduleFullAccess`
+* `AmazonS3FullAccess`
+* `AmazonS3ObjectLambdaExecutionRolePolicy`
+* `AmazonSQSFullAccess`
+* `aws-sns-publish-only` --> see below
+* `AWSLambdaBasicExecutionRole`
+* `AWSLambdaRole`
+* `AWSLambdaSQSQueueExecutionRole`
+* `testing-event-bridge-schedule` --> see below
 
-### 4. Ensure correct roles and permissions in your AWS Account
-Create a new AWS Lambda function using the `Author from scratch` option. When the function is create, a role can also be created. Ensure `SecretsManagerReadWrite` is attached to the role after setting up the function.
+**`aws-sns-publish-only`**
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "VisualEditor0",
+            "Effect": "Allow",
+            "Action": "sns:Publish",
+            "Resource": "arn:aws:sns:<region>:<account-number>:<aws-sns-topic>"
+        }
+    ]
+}
+```
 
-### 5. Upload the code prepared in step 1 to AWS Lambda as a function
-
-### 6. Upload the zip files prepared in steps 2 and 3 as layers for the Lambda function
-
-### 7. Add a built-in layer to gain access to the secret manager (used for retrieving credentials)
-
-### 8. Configure the AWS Event Bridge Scheduler to trigger the Lambda function at fixed intervals
-
-### 9. Monitor the application
-
-### 10. Troubleshoot and fine-tune the application
-
+**`testing-event-bridge-schedule`**
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "VisualEditor0",
+            "Effect": "Allow",
+            "Action": [
+                "scheduler:ListTagsForResource",
+                "scheduler:GetSchedule",
+                "scheduler:GetScheduleGroup"
+            ],
+            "Resource": [
+                "arn:aws:scheduler:*:<account-number>:<schedule-group>/*",
+                "arn:aws:scheduler:*:<account-number>:<schedule>/*/*"
+            ]
+        }
+    ]
+}
+```
 
 ## References
-1. https://www.nitorinfotech.com/blog/selenium-webdriver-with-chrome-in-aws-lambda-a-comprehensive-guide/
-2. https://medium.com/@kroeze.wb/running-selenium-in-aws-lambda-806c7e88ec64
-3. https://github.com/wbytedev/wbyte-selenium-lambda
+1. https://medium.com/@kroeze.wb/running-selenium-in-aws-lambda-806c7e88ec64
+2. https://github.com/wbytedev/wbyte-selenium-lambda
+3. https://medium.com/@kroeze.wb/secure-github-deployments-to-aws-with-oidc-aa4203a523cc
+4. https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows/enabling-debug-logging
+
+
+
+xxx. https://www.nitorinfotech.com/blog/selenium-webdriver-with-chrome-in-aws-lambda-a-comprehensive-guide/
