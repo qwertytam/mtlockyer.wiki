@@ -186,6 +186,33 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 }
 ```
 
+3. Edit trust policy to allow Event Bridge Scheduler to invoke function
+4. IAM > Roles > <lambda-function-execution-role-name> > Edit trust policy
+5. Add
+```json
+		{
+			"Sid": "Event Bridge Scheduler",
+			"Effect": "Allow",
+			"Principal": {
+				"Service": "scheduler.amazonaws.com"
+			},
+			"Action": "sts:AssumeRole"
+		}
+```
+
+#### 4.4 Storing Secrets Using AWS Secrets Manager
+1. AWS Secrets Manager > Store a new secret
+2. Add `key: value` pairs e.g. `pw: pw123`
+3. Add secret name
+4. Add permission to Lambda function execution role
+5. IAM > Policies > Create policy
+6. If using `Visual` for policy editor, select `Secrets Manager` from drop down menu
+7. Select Read > `GetSecretValue`
+8. Add secret ARN for additional security
+9. Add policy name e.g, `get-secret-policy` then create policy
+10. IAM > Roles > <lambda-function-execution-role-name> > Permissions > Add permissions > Attach policies
+11. Add policy created in step 9 e.g. `get-secret-policy`
+
 ### 5. Monitoring and Debugging
 #### 5.1. Review event bridge error messages in the SQS DLQ
 1. Amazon SQS > Queues > <queue-name> > Send and receive messages
