@@ -117,8 +117,24 @@ Alternatively can manually trigger workflow
 ### 4. Lambda Application and SNS Setup
 *Note: Some of this should be able to be set up via AWS CDK*
 #### 4.1 Set Up AWS Simple Notification Service to send emails
+1. First create the topic: SNS > Topics > Create topic
+2. Select a priority and topic name e.g., `aws-sns-topic-std`, then create the topic
+3. Now need to add a subscription: SNS > Subscriptions > Create subscription
+4. Select the topic ARN e.g., `arn:aws:sns:<region>:<account-number>:aws-sns-topic-std`
+5. Select `Email` protocol and enter the email address into the Endpoint, then Create subscription
 
 #### 4.2 Set Up AWS Event Bridge Scheduler to invoke Lambda function
+We will use the Event Bridge scheduler to invoke the Lambda function on a set time interval
+1. Amazon EventBridge > Schedules > Create schedule
+2. Enter schedule name
+3. Select `Recurring schedule` along with the desired interval, then press Next
+4. Select `AWS Lambda Invoke` and the Lambda function from the drop down menu
+5. For Payload, enter in the form similar to:
+```json
+{"key": "value", "key": "value"}
+```
+6. For debugging purposes, use a Amazon SQS queue as a DLQ
+7. Under permissions, select existing role, and select the Lambda execution role that has been created as part of the infrastructure deployment process
 
 #### 4.3 Ensure Lambda Execution role has required permissions
 1. Go to Lambda > Functions > <function name> > Configuration > Permissions and click on the Role name
@@ -127,7 +143,7 @@ Alternatively can manually trigger workflow
 * `AmazonS3FullAccess`
 * `AmazonS3ObjectLambdaExecutionRolePolicy`
 * `AmazonSQSFullAccess`
-* `aws-sns-publish-only` --> see below
+* `aws-sns-publish-only` --> see below, using the SNS topic ARN from earlier e.g., `arn:aws:sns:<region>:<account-number>:aws-sns-topic-std`
 * `AWSLambdaBasicExecutionRole`
 * `AWSLambdaRole`
 * `AWSLambdaSQSQueueExecutionRole`
@@ -142,7 +158,7 @@ Alternatively can manually trigger workflow
             "Sid": "VisualEditor0",
             "Effect": "Allow",
             "Action": "sns:Publish",
-            "Resource": "arn:aws:sns:<region>:<account-number>:<aws-sns-topic>"
+            "Resource": "arn:aws:sns:<region>:<account-number>:<topic-name>"
         }
     ]
 }
@@ -170,12 +186,16 @@ Alternatively can manually trigger workflow
 }
 ```
 
+### 5. Monitoring and Debugging
+#### 5.1. Review event bridge error messages in the SQS DLQ
+1. Amazon SQS > Queues > <queue-name> > Send and receive messages
+2. Poll for messages
+
+#### 5.2. Review CloudWatch for logging messages
+1. CloudWatch > Log groups > <log group name> > Log stream
+
 ## References
 1. https://medium.com/@kroeze.wb/running-selenium-in-aws-lambda-806c7e88ec64
 2. https://github.com/wbytedev/wbyte-selenium-lambda
 3. https://medium.com/@kroeze.wb/secure-github-deployments-to-aws-with-oidc-aa4203a523cc
 4. https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows/enabling-debug-logging
-
-
-
-xxx. https://www.nitorinfotech.com/blog/selenium-webdriver-with-chrome-in-aws-lambda-a-comprehensive-guide/
