@@ -226,3 +226,4 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 2. https://github.com/wbytedev/wbyte-selenium-lambda
 3. https://medium.com/@kroeze.wb/secure-github-deployments-to-aws-with-oidc-aa4203a523cc
 4. https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows/enabling-debug-logging
+5. https://github.com/awsdocs/aws-doc-sdk-examples/blob/main/python/example_code/secretsmanager/get_secret_value.py
