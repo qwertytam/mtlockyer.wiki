@@ -215,7 +215,6 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 9. Add policy name e.g, `get-secret-policy` then create policy
 10. IAM > Roles > <lambda-function-execution-role-name> > Permissions > Add permissions > Attach policies
 11. Add policy created in step 9 e.g. `get-secret-policy`
-12. Add the AWS layer named `AWS Parameters and Secrets Lambda Extension` to the function
 
 ### 5. Monitoring and Debugging
 #### 5.1. Review event bridge error messages in the SQS DLQ
