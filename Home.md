@@ -232,3 +232,4 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 4. https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows/enabling-debug-logging
 5. https://github.com/awsdocs/aws-doc-sdk-examples/blob/main/python/example_code/secretsmanager/get_secret_value.py
 6. https://docs.aws.amazon.com/secretsmanager/latest/userguide/retrieving-secrets_lambda.html
+7. https://github.com/awsdocs/aws-doc-sdk-examples/blob/main/python/example_code/s3/s3_basics/object_wrapper.py
