@@ -10,6 +10,9 @@ This app uses the AWS Lamba serverless service to run Chrome on Selenium to peri
 2. A AWS account
 3. A Github account
 
+### Development Environment
+use `python -m pip install 'boto3-stubs[s3,ec2]'` to install type hints for the boto3 package.
+
 ### Lambda Setup
 We will be containerise the application and include the web browser (Chrome). We will need to include a driver (ChromeDriver) to enable Chrome and Selenium to talk to each other. We will use Docker to install these dependencies (see `/src/Dockerfile`). The script `/src/chrome-install.sh` selects the latest stable version of Chrome and ChromeDriver and downloads them. The function `initialise_driver()` in `/src/main.py` contains the arguments to run Chrome inside a container as efficiently as possible. The `binary_location` and `executable_path` options point to where Chrome and ChromeDriver were installed by the script.
 
@@ -212,6 +215,7 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 9. Add policy name e.g, `get-secret-policy` then create policy
 10. IAM > Roles > <lambda-function-execution-role-name> > Permissions > Add permissions > Attach policies
 11. Add policy created in step 9 e.g. `get-secret-policy`
+12. Add the AWS layer named `AWS Parameters and Secrets Lambda Extension` to the function
 
 ### 5. Monitoring and Debugging
 #### 5.1. Review event bridge error messages in the SQS DLQ
@@ -227,3 +231,4 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 3. https://medium.com/@kroeze.wb/secure-github-deployments-to-aws-with-oidc-aa4203a523cc
 4. https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows/enabling-debug-logging
 5. https://github.com/awsdocs/aws-doc-sdk-examples/blob/main/python/example_code/secretsmanager/get_secret_value.py
+6. https://docs.aws.amazon.com/secretsmanager/latest/userguide/retrieving-secrets_lambda.html
