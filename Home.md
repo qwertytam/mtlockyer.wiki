@@ -31,7 +31,7 @@ The following code creates the Lambda function.
       logRetention: RetentionDays.ONE_WEEK
     });
 ```
-The `DockerImageFunction` construct is used. Note that the code is referenced from an asset `fromImageAsset("../src")`. In the documents, AWS specifies that this creates an ECR image, which is limited to 500MB in the AWS free tier. The rest of the code in `/infra/lib/infra-stack.ts` adds a API Gateway along with an API key to enhance security.
+The `DockerImageFunction` construct is used. Note that the code is referenced from an asset `fromImageAsset("../src")`. In the documents, AWS specifies that this creates an ECR image, which is limited to 500MB in the AWS free tier. 
 
 ## Steps
 ### 1. Set-up AWS CLI and CDK
@@ -144,47 +144,6 @@ We will use the AWS IIC (IAM Identity Center) with SSO (Single Sign On) on the l
 11. During the authentication set up process, select the default output format (e.g. `json`), default AWS region and name for the profile
 12. Now, when required specify the user with the profile switch (e.g., `> aws <command> --profile <profile-name>`)
 13. Login using `aws sso login --profile <profile-name>`
-
-*Note: Not recommended best practice*  
-We will create a role, then use the role's access keys to allow code to be deployed to AWS.
-1. IAM > User groups > Create group
-2. Enter group name e.g., `dev-admin-lambda-group`
-3. Attach required policies:
-* `AmazonEC2ContainerRegistryFullAccess`
-* `AmazonS3FullAccess`
-* `AmazonSSMFullAccess`
-* `AWSCloudFormationFullAccess`
-* `IAMFullAccess`
-4. Create group
-5. IAM > Users > Create user
-6. Enter user name e.g. `dev-admin-lambda-user-01`
-7. Add user to group e.g., `dev-admin-lambda-group`
-8. Create user
-9. Select created user e.g. `dev-admin-lambda-user-01`
-10. Go to `Security credentials`
-11. Add a access key
-12. Select `Command Line Interface (CLI)`
-13. Create access key
-14. Download or copy the access key
-
-#### 1.2 Set up AWS CLI with accss key created above
-1. Check aws cli is installed e.g., `> aws --version`
-2. Can then use `> aws configure` to add access key information. If first time running, then it will prompt for the access key ID and secret key. Also add default region and output format e.g., `us-east-2` and `json`.
-3. Alternative is to edit the `config` and `credentials` files in `~/.aws`. For user `default` the `config` file would look like
-```
-[default]
-region = us-east-2
-output = json
-
-```
-and for the `credentials` file
-```
-[default]
-aws_access_key_id = <big secret>
-aws_secret_access_key = <even bigger secret>
-
-```
-Possible to change the user name from `default` to something else (e.g., `dev1`) in the `config` file `[profile dev1]` and `credential` file `[dev1]`, then select user when running `aws <command> --profile dev1`
 
 ### 2. Deploy Using GitHub Actions
 We will use GitHub Actions for a straightforward deployment process. A AWS role will be assumed to deploy securely. The GitHub workflow is in `.github/workflows/deploy.yml`. We will use OpenID Connect (OIDC) for authentication so we do not need to store long-lived AWS credentials in GitHub.
@@ -349,3 +308,4 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 13. https://awscli.amazonaws.com/v2/documentation/api/latest/reference/sso-admin/index.html#cli-aws-sso-admin
 14. https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-failure-options.html
 15. https://stackoverflow.com/questions/57932734/validationerror-stackarn-aws-cloudformation-stack-is-in-rollback-complete-state
+16. https://github.com/aws-actions/configure-aws-credentials
