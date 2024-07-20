@@ -36,6 +36,115 @@ The `DockerImageFunction` construct is used. Note that the code is referenced fr
 ## Steps
 ### 1. Set-up AWS CLI and CDK
 #### 1.1 Create AWS Group and Role for code deployment from local machine to AWS
+We will use the AWS IIC (IAM Identity Center) with SSO (Single Sign On) on the local machine for AWS CLI.
+1. IIC > Create instance
+2. IIC > Permission sets > Create permission set
+3. Attach the following inline policy. *Note: In theory this is the set of minimum permissions necessary, but requires validation*
+```json
+{
+    "Statement": [
+        {
+            "Action": [
+                "cloudformation:DescribeStackEvents",
+                "cloudformation:DeleteStack",
+                "cloudformation:CreateChangeSet",
+                "cloudformation:DescribeChangeSet",
+                "cloudformation:ExecuteChangeSet",
+                "cloudformation:DescribeStacks",
+                "cloudformation:GetTemplate"
+            ],
+            "Effect": "Allow",
+            "Resource": [
+                "arn:aws:cloudformation:*:{account number}:stack/CDKToolkit/*"
+            ]
+        },
+        {
+            "Action": [
+                "iam:GetRole",
+                "iam:UntagRole",
+                "iam:GetPolicy",
+                "iam:TagRole",
+                "iam:CreateRole",
+                "iam:DeleteRole",
+                "iam:AttachRolePolicy",
+                "iam:PutRolePolicy",
+                "iam:TagPolicy",
+                "iam:DetachRolePolicy",
+                "iam:DeleteRolePolicy",
+                "iam:UntagPolicy",
+                "iam:UpdateRole",
+                "iam:GetRolePolicy"
+            ],
+            "Effect": "Allow",
+            "Resource": [
+                "arn:aws:iam::{account number}:policy/*",
+                "arn:aws:iam::{account number}:role/cdk-*"
+            ]
+        },
+        {
+            "Action": [
+                "s3:PutEncryptionConfiguration",
+                "s3:PutBucketPublicAccessBlock",
+                "s3:PutBucketPolicy",
+                "s3:CreateBucket",
+                "s3:DeleteBucketPolicy",
+                "s3:DeleteBucket",
+                "s3:GetBucketPolicy",
+                "s3:PutBucketVersioning"
+            ],
+            "Effect": "Allow",
+            "Resource": [
+                "arn:aws:s3:::cdk-*"
+            ]
+        },
+        {
+            "Action": [
+                "ssm:PutParameter",
+                "ssm:DeleteParameter",
+                "ssm:GetParameters",
+                "ssm:GetParameter"
+            ],
+            "Effect": "Allow",
+            "Resource": [
+                "arn:aws:ssm:*:{account number}:parameter/cdk-bootstrap/*"
+            ]
+        },
+        {
+            "Action": [
+                "ecr:DeleteRepository",
+                "ecr:DescribeRepositories",
+                "ecr:SetRepositoryPolicy"
+            ],
+            "Effect": "Allow",
+            "Resource": [
+                "arn:aws:ecr:*:{account number}:repository/cdk-*"
+            ]
+        },
+        {
+            "Action": [
+                "ecr:CreateRepository"
+            ],
+            "Effect": "Allow",
+            "Resource": [
+                "*"
+            ]
+        }
+    ],
+    "Version": "2012-10-17"
+}
+```
+4. Assign the permission set created above to the AWS account
+5. IIC > Create group
+6. IIC > Create user
+7. Assign the user to group created in step 5
+8. Activate the user via the email sent from AWS
+9. Attach the group created in step 5 to the AWS account
+10. Now we need to configure the local environment to use the IIC user we just created, so run `> aws configure sso`
+11. Provide the IIC start url (from user activation email), AWS region, and the registration scope
+11. During the authentication set up process, select the default output format (e.g. `json`), default AWS region and name for the profile
+12. Now, when required specify the user with the profile switch (e.g., `> aws <command> --profile <profile-name>`)
+13. Login using `aws sso login --profile <profile-name>`
+
 *Note: Not recommended best practice*  
 We will create a role, then use the role's access keys to allow code to be deployed to AWS.
 1. IAM > User groups > Create group
@@ -232,3 +341,11 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 5. https://github.com/awsdocs/aws-doc-sdk-examples/blob/main/python/example_code/secretsmanager/get_secret_value.py
 6. https://docs.aws.amazon.com/secretsmanager/latest/userguide/retrieving-secrets_lambda.html
 7. https://github.com/awsdocs/aws-doc-sdk-examples/blob/main/python/example_code/s3/s3_basics/object_wrapper.py
+8. https://stackoverflow.com/questions/71848231/must-cdk-bootstrapping-be-done-by-a-user-with-admin-access/71923639#71923639
+9. https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html
+10. https://repost.aws/questions/QUOWc-q2EKQDWindzFRWt2rA/iam-identity-center-already-registered-another-region
+11. https://repost.aws/knowledge-center/cloudformation-stack-delete-failed
+12. https://awscli.amazonaws.com/v2/documentation/api/latest/reference/sso-admin/delete-instance.html
+13. https://awscli.amazonaws.com/v2/documentation/api/latest/reference/sso-admin/index.html#cli-aws-sso-admin
+14. https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-failure-options.html
+15. https://stackoverflow.com/questions/57932734/validationerror-stackarn-aws-cloudformation-stack-is-in-rollback-complete-state
