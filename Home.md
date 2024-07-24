@@ -33,6 +33,8 @@ The following code creates the Lambda function.
 ```
 The `DockerImageFunction` construct is used. Note that the code is referenced from an asset `fromImageAsset("../src")`. In the documents, AWS specifies that this creates an ECR image, which is limited to 500MB in the AWS free tier. 
 
+For the SNS Topic creation, we are passing the email address from a GitHub secret (see below). Also possible to specify in configuration script and pass a AWS Cloud Formation parameter, then reference in the `infra.ts` file using the `CfnParameter` function.
+
 ## Steps
 ### 1. Set-up AWS CLI and CDK
 #### 1.1 Create AWS Group and Role for code deployment from local machine to AWS
