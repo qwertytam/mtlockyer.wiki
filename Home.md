@@ -305,3 +305,11 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 14. https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-failure-options.html
 15. https://stackoverflow.com/questions/57932734/validationerror-stackarn-aws-cloudformation-stack-is-in-rollback-complete-state
 16. https://github.com/aws-actions/configure-aws-credentials
+17. https://bobbyhadz.com/blog/aws-cdk-sns
+18. https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_sns-readme.html
+19. https://docs.aws.amazon.com/cdk/api/v2/python/aws_cdk.aws_sns_subscriptions/EmailSubscription.html
+20. https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_sns_subscriptions.EmailSubscription.html
+21. https://stackoverflow.com/questions/62556055/is-to-possible-to-create-sns-topic-with-multiple-email-recipients-in-cloudformat#62562506
+22. https://stackoverflow.com/questions/49933987/aws-sns-subscription-keeps-deleting-the-subscription-itself
+23. https://repost.aws/knowledge-center/prevent-unsubscribe-all-sns-topic
+24. https://github.com/awsdocs/aws-cdk-guide
