@@ -17,7 +17,7 @@ use `python -m pip install 'boto3-stubs[s3,ec2]'` to install type hints for the 
 We will be containerise the application and include the web browser (Chrome). We will need to include a driver (ChromeDriver) to enable Chrome and Selenium to talk to each other. We will use Docker to install these dependencies (see `/src/Dockerfile`). The script `/src/chrome-install.sh` selects the latest stable version of Chrome and ChromeDriver and downloads them. The function `initialise_driver()` in `/src/main.py` contains the arguments to run Chrome inside a container as efficiently as possible. The `binary_location` and `executable_path` options point to where Chrome and ChromeDriver were installed by the script.
 
 ### Infrastructure
-This is very simple with a Lambda function and an API Gateway to access the Lambda from anywhere.
+This is very simple with a Lambda function and SNS Topic and Subscription service to send email updates.
 
 The infrastructure is created using AWS CDK. All infrastructure code is in `/infra/`. All the infrastructure is in `/infra/lib/infra-stack.ts` which is constructed from the default `infra/bin/infra.ts` file.
 
@@ -170,8 +170,9 @@ Using the AWS Management Console we will create a IAM role.
 We will use the [AWS developed GitHub action for OIDC](https://github.com/aws-actions/configure-aws-credentials).
 1. Add the role ARN to a GitHub secret (GitHub > Repo > Settings > Secrets and variables > Actions > Repository secrets) (could be a variable as well) `AWS_ASSUME_ROLE_ARN` from the role we just created e.g., `dev-github-odic-deploy-role-01`
 2. Also add the desired region to a GitHub secret (also could be a variable) to `AWS_REGION`
-3. This should now run the workflow, see `.github/workflows/deploy.yml`. Note the call to get environment variables should align with how we've stored them e.g., `secrets` uses the call `${{ secrets.NAME }}` and variables uses`${{ vars.NAME }}`
-4. *Optional: Enable GitHub Actions debugging* Add the following secrets or variables `ACTIONS_RUNNER_DEBUG` to `true` and `ACTIONS_STEP_DEBUG` to `true`
+3. Add the email addresses to send update notifications to a GitHub secret `EMAIL_NOTIFICATION`
+4. This should now run the workflow, see `.github/workflows/deploy.yml`. Note the call to get environment variables should align with how we've stored them e.g., `secrets` uses the call `${{ secrets.NAME }}` and variables uses`${{ vars.NAME }}`
+5. *Optional: Enable GitHub Actions debugging* Add the following secrets or variables `ACTIONS_RUNNER_DEBUG` to `true` and `ACTIONS_STEP_DEBUG` to `true`
 
 ### 3. Deploy AWS Infrastructure
 #### 3.1. Run AWS CDK bootstrap
@@ -185,16 +186,9 @@ for example
 #### 3.2. Push change to `main` repo branch to trigger GitHub workflow action
 Alternatively can manually trigger workflow
 
-### 4. Lambda Application and SNS Setup
+### 4. Lambda Application and Event Bridge Scheduler
 *Note: Some of this should be able to be set up via AWS CDK*
-#### 4.1 Set Up AWS Simple Notification Service to send emails
-1. First create the topic: SNS > Topics > Create topic
-2. Select a priority and topic name e.g., `aws-sns-topic-std`, then create the topic
-3. Now need to add a subscription: SNS > Subscriptions > Create subscription
-4. Select the topic ARN e.g., `arn:aws:sns:<region>:<account-number>:aws-sns-topic-std`
-5. Select `Email` protocol and enter the email address into the Endpoint, then Create subscription
-
-#### 4.2 Set Up AWS Event Bridge Scheduler to invoke Lambda function
+#### 4.1 Set Up AWS Event Bridge Scheduler to invoke Lambda function
 We will use the Event Bridge scheduler to invoke the Lambda function on a set time interval
 1. Amazon EventBridge > Schedules > Create schedule
 2. Enter schedule name
@@ -207,7 +201,7 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 6. For debugging purposes, use a Amazon SQS queue as a DLQ
 7. Under permissions, select existing role, and select the Lambda execution role that has been created as part of the infrastructure deployment process
 
-#### 4.3 Ensure Lambda Execution role has required permissions
+#### 4.2 Ensure Lambda Execution role has required permissions
 1. Go to Lambda > Functions > <function name> > Configuration > Permissions and click on the Role name
 2. This will open up the role in IAM. No need to attach the required policies
 * `AmazonEventBridgeScheduleFullAccess`
@@ -271,7 +265,7 @@ We will use the Event Bridge scheduler to invoke the Lambda function on a set ti
 		}
 ```
 
-#### 4.4 Storing Secrets Using AWS Secrets Manager
+#### 4.3 Storing Secrets Using AWS Secrets Manager
 1. AWS Secrets Manager > Store a new secret
 2. Add `key: value` pairs e.g. `pw: pw123`
 3. Add secret name
