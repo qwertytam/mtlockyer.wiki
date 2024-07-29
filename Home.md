@@ -240,3 +240,15 @@ Could do this in GitHub secrets as well, but doing here for separation of secret
 22. https://stackoverflow.com/questions/49933987/aws-sns-subscription-keeps-deleting-the-subscription-itself
 23. https://repost.aws/knowledge-center/prevent-unsubscribe-all-sns-topic
 24. https://github.com/awsdocs/aws-cdk-guide
+25. https://bobbyhadz.com/blog/aws-cdk-add-lambda-permission
+26. https://stackoverflow.com/questions/52636929/specifying-a-custom-role-for-lambda-with-the-aws-cdk?rq=3
+27. https://stackoverflow.com/questions/61787040/attach-an-existing-role-to-aws-lambda-with-aws-cdk
+28. https://medium.com/aws-architech/aws-cdk-attach-permissions-to-existing-role-25399045ba60
+29. https://bobbyhadz.com/blog/aws-cdk-iam-role
+30. https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_iam.ManagedPolicy.html#static-fromwbrawswbrmanagedwbrpolicywbrnamemanagedpolicyname
+31. https://stackoverflow.com/questions/68533000/how-to-attach-a-managed-policy-to-a-an-iam-role-using-the-cdk
+32. https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_iam.ManagedPolicy.html
+33. https://docs.aws.amazon.com/systems-manager/latest/userguide/reference-cron-and-rate-expressions.html
+34. https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html
+35. https://github.com/conermurphy/cdk-tutorials/blob/2f9e1665b63d962b766d00aea7ff4f69143a46fe/eventbridge-scheduler/lib/eventbridge-scheduler-stack.ts#L54
+36. https://aws.plainenglish.io/creating-an-amazon-eventbridge-scheduler-with-cdk-5fca2086b154
