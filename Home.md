@@ -1,5 +1,5 @@
 # Example AWS Lambda Page Checker with Notification Service
-This app uses the AWS Lamba serverless service to run Chrome on Selenium to periodically check a website. If the monitored portion of the website changes, then the Lambda application sends a notification to the distribution list.
+This app uses the AWS Lambda server-less service to run Chrome on Selenium to periodically check a website. If the monitored portion of the website changes, then the Lambda application sends a notification to the distribution list.
 
 ## Prerequisites
 1. Local installs of
@@ -172,9 +172,18 @@ Using the AWS Management Console we will create a IAM role.
 We will use the [AWS developed GitHub action for OIDC](https://github.com/aws-actions/configure-aws-credentials).
 1. Add the role ARN to a GitHub secret (GitHub > Repo > Settings > Secrets and variables > Actions > Repository secrets) (could be a variable as well) `AWS_ASSUME_ROLE_ARN` from the role we just created e.g., `dev-github-odic-deploy-role-01`
 2. Also add the desired region to a GitHub secret (also could be a variable) to `AWS_REGION`
-3. Add the email addresses to send update notifications to a GitHub secret `EMAIL_NOTIFICATION`
-4. This should now run the workflow, see `.github/workflows/deploy.yml`. Note the call to get environment variables should align with how we've stored them e.g., `secrets` uses the call `${{ secrets.NAME }}` and variables uses`${{ vars.NAME }}`
-5. *Optional: Enable GitHub Actions debugging* Add the following secrets or variables `ACTIONS_RUNNER_DEBUG` to `true` and `ACTIONS_STEP_DEBUG` to `true`
+3. Add the following secrets that are referenced in the infrastructure code
+- Email addresses to send update notifications: `EMAIL_NOTIFICATION`
+- AWS Secrets manager ARN (see below): `SECRETS_MGR_ARN`
+- AWS S3 bucket name (`S3_BUCKET`) and object key (`S3_OBJECT`)
+- Website user name: `SITE_UN`
+- AWS account ID: `AWS_ACCOUNT_ID`  
+and the following as variables
+- `APPLICATION_TAG`
+- `APPLICATION_NAME`
+4. This should now run the workflow, see `.github/workflows/deploy.yml`. Note the call to get environment variables should align with how we've stored them e.g., `secrets` uses the call `${{ secrets.NAME }}` and variables uses`${{ vars.NAME }}`  
+*Optional: Enable GitHub Actions debugging*
+5. Add the following secrets or variables `ACTIONS_RUNNER_DEBUG` to `true` and `ACTIONS_STEP_DEBUG` to `true`
 
 ### 3. Deploy AWS Infrastructure
 #### 3.1. Run AWS CDK bootstrap
@@ -188,97 +197,15 @@ for example
 #### 3.2. Push change to `main` repo branch to trigger GitHub workflow action
 Alternatively can manually trigger workflow
 
-### 4. Lambda Application and Event Bridge Scheduler
-*Note: Some of this should be able to be set up via AWS CDK*
-#### 4.1 Set Up AWS Event Bridge Scheduler to invoke Lambda function
-We will use the Event Bridge scheduler to invoke the Lambda function on a set time interval
-1. Amazon EventBridge > Schedules > Create schedule
-2. Enter schedule name
-3. Select `Recurring schedule` along with the desired interval, then press Next
-4. Select `AWS Lambda Invoke` and the Lambda function from the drop down menu
-5. For Payload, enter in the form similar to:
-```json
-{"key": "value", "key": "value"}
-```
-6. For debugging purposes, use a Amazon SQS queue as a DLQ
-7. Under permissions, select existing role, and select the Lambda execution role that has been created as part of the infrastructure deployment process
+### 4. Lambda Application Set Up
+The infrastructure is set up in the `.ts` files mentioned above. We will store some of the variables in Git
 
-#### 4.2 Ensure Lambda Execution role has required permissions
-1. Go to Lambda > Functions > <function name> > Configuration > Permissions and click on the Role name
-2. This will open up the role in IAM. No need to attach the required policies
-* `AmazonEventBridgeScheduleFullAccess`
-* `AmazonS3FullAccess`
-* `AmazonS3ObjectLambdaExecutionRolePolicy`
-* `AmazonSQSFullAccess`
-* `aws-sns-publish-only` --> see below, using the SNS topic ARN from earlier e.g., `arn:aws:sns:<region>:<account-number>:aws-sns-topic-std`
-* `AWSLambdaBasicExecutionRole`
-* `AWSLambdaRole`
-* `AWSLambdaSQSQueueExecutionRole`
-* `testing-event-bridge-schedule` --> see below
-
-**`aws-sns-publish-only`**
-```json
-{
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Sid": "VisualEditor0",
-            "Effect": "Allow",
-            "Action": "sns:Publish",
-            "Resource": "arn:aws:sns:<region>:<account-number>:<topic-name>"
-        }
-    ]
-}
-```
-
-**`testing-event-bridge-schedule`**
-```json
-{
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Sid": "VisualEditor0",
-            "Effect": "Allow",
-            "Action": [
-                "scheduler:ListTagsForResource",
-                "scheduler:GetSchedule",
-                "scheduler:GetScheduleGroup"
-            ],
-            "Resource": [
-                "arn:aws:scheduler:*:<account-number>:<schedule-group>/*",
-                "arn:aws:scheduler:*:<account-number>:<schedule>/*/*"
-            ]
-        }
-    ]
-}
-```
-
-3. Edit trust policy to allow Event Bridge Scheduler to invoke function
-4. IAM > Roles > <lambda-function-execution-role-name> > Edit trust policy
-5. Add
-```json
-		{
-			"Sid": "Event Bridge Scheduler",
-			"Effect": "Allow",
-			"Principal": {
-				"Service": "scheduler.amazonaws.com"
-			},
-			"Action": "sts:AssumeRole"
-		}
-```
-
-#### 4.3 Storing Secrets Using AWS Secrets Manager
+#### 4.1 Storing Secrets Using AWS Secrets Manager
+Could do this in GitHub secrets as well, but doing here for separation of secrets
 1. AWS Secrets Manager > Store a new secret
 2. Add `key: value` pairs e.g. `pw: pw123`
 3. Add secret name
-4. Add permission to Lambda function execution role
-5. IAM > Policies > Create policy
-6. If using `Visual` for policy editor, select `Secrets Manager` from drop down menu
-7. Select Read > `GetSecretValue`
-8. Add secret ARN for additional security
-9. Add policy name e.g, `get-secret-policy` then create policy
-10. IAM > Roles > <lambda-function-execution-role-name> > Permissions > Add permissions > Attach policies
-11. Add policy created in step 9 e.g. `get-secret-policy`
+4. Add secrets ARN to GitHub secrets as outlined above
 
 ### 5. Monitoring and Debugging
 #### 5.1. Review event bridge error messages in the SQS DLQ
